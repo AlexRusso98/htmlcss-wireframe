@@ -636,6 +636,95 @@
             color: #ffd6e7;
         }
 
+        /* Contact CTA & Modal Popup */
+        .contact-cta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1.25rem;
+        }
+
+        .contact-cta .contact-intro {
+            margin-bottom: 0;
+            max-width: 600px;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            background: rgba(9, 4, 18, 0.78);
+            backdrop-filter: blur(8px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        .modal-backdrop.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-dialog {
+            width: 100%;
+            max-width: 620px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            transform: translateY(16px) scale(0.97);
+            transition: transform 0.25s ease;
+        }
+
+        .modal-backdrop.is-open .modal-dialog {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .modal-header h2 {
+            margin-bottom: 0;
+        }
+
+        .modal-close {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-pink);
+            color: var(--text-main);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            font-size: 1.4rem;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .modal-close:hover {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            background: rgba(0, 245, 212, 0.1);
+            transform: rotate(90deg);
+        }
+
+        .modal-close:focus-visible {
+            outline: 2px solid var(--neon-cyan);
+            outline-offset: 2px;
+        }
+
         /* Footer */
         footer.site-footer {
             text-align: center;
@@ -849,7 +938,31 @@
         <!-- Sezione Contatti -->
         <section class="card" id="contatti">
             <h2>Contattaci</h2>
-            <p class="contact-intro">Hai domande su talk, workshop o logistica? Scrivici un messaggio (modulo dimostrativo).</p>
+            <div class="contact-cta">
+                <p class="contact-intro">Hai domande su talk, workshop o logistica? Scrivici un messaggio tramite il
+                    modulo dedicato (simulazione locale).</p>
+                <button type="button" class="btn-neon" id="open-contact-modal">Contattaci</button>
+            </div>
+        </section>
+
+        <hr class="neon-divider">
+
+        <footer class="site-footer">
+            <p>Pagina realizzata da Alex Russo &mdash; 2026</p>
+        </footer>
+    </main>
+
+    <!-- Pop-up Modale Contatti -->
+    <div class="modal-backdrop" id="contact-modal" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title"
+        aria-hidden="true">
+        <div class="card modal-dialog">
+            <div class="modal-header">
+                <h2 id="contact-modal-title">Contattaci</h2>
+                <button type="button" class="modal-close" id="close-contact-modal"
+                    aria-label="Chiudi finestra">&times;</button>
+            </div>
+            <p class="contact-intro">Hai domande su talk, workshop o logistica? Scrivici un messaggio (modulo
+                dimostrativo).</p>
             <form class="contact-form" id="contact-form" novalidate>
                 <div class="form-grid">
                     <div class="form-group">
@@ -883,14 +996,8 @@
                     <button type="submit" class="btn-neon" id="contact-submit">Invia messaggio</button>
                 </div>
             </form>
-        </section>
-
-        <hr class="neon-divider">
-
-        <footer class="site-footer">
-            <p>Pagina realizzata da Alex Russo &mdash; 2026</p>
-        </footer>
-    </main>
+        </div>
+    </div>
 
     <script>
         (function () {
@@ -1019,7 +1126,10 @@
 
             renderChecklist();
 
-            // === 2. Form di Contatto Simulato ===
+            // === 2. Pop-up e Form di Contatto Simulato ===
+            const contactModal = document.getElementById('contact-modal');
+            const openContactBtn = document.getElementById('open-contact-modal');
+            const closeContactBtn = document.getElementById('close-contact-modal');
             const contactForm = document.getElementById('contact-form');
             const nameInput = document.getElementById('contact-name');
             const emailInput = document.getElementById('contact-email');
@@ -1027,6 +1137,37 @@
             const messageInput = document.getElementById('contact-message');
             const feedbackEl = document.getElementById('contact-feedback');
             const submitBtn = document.getElementById('contact-submit');
+
+            function openContactModal() {
+                feedbackEl.className = 'form-feedback';
+                feedbackEl.textContent = '';
+                contactModal.classList.add('is-open');
+                contactModal.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+                setTimeout(() => nameInput.focus(), 50);
+            }
+
+            function closeContactModal() {
+                contactModal.classList.remove('is-open');
+                contactModal.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+                openContactBtn.focus();
+            }
+
+            openContactBtn.addEventListener('click', openContactModal);
+            closeContactBtn.addEventListener('click', closeContactModal);
+
+            contactModal.addEventListener('click', (event) => {
+                if (event.target === contactModal) {
+                    closeContactModal();
+                }
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && contactModal.classList.contains('is-open')) {
+                    closeContactModal();
+                }
+            });
 
             function showFeedback(type, text) {
                 feedbackEl.className = `form-feedback visible ${type}`;
